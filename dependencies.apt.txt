@@ -26,3 +26,5 @@ python3-setuptools
 python3-toml
 squashfs-tools
 ssh-client
+jq
+flatpak
