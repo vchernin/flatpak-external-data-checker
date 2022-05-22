@@ -223,17 +223,19 @@ def branch_exists(branch: str) -> bool:
 
 
 def commit_changes(
-    changes: t.List[str], commit_to_base: bool = False
+    changes: t.List[str],
+    nested_submodule_warnings: t.List[str],
+    commit_to_base: bool = False,
 ) -> t.Optional[CommittedChanges]:
     log.info("Committing updates")
     body: t.Optional[str]
     subject = commit_message(changes)
     if len(changes) > 1:
-        body = "\n".join(changes)
+        body = "\n".join(changes) + "\n\n" + "\n".join(nested_submodule_warnings)
         message = subject + "\n\n" + body
     else:
-        body = None
-        message = subject
+        body = "\n".join(nested_submodule_warnings)
+        message = subject + "\n\n" + body
 
     # Remember the base branch
     base_branch: t.Optional[str]
@@ -256,6 +258,7 @@ def commit_changes(
 
     retry_commit = False
     try:
+        # git uses one submodule commit per superproject, so submodule changes are visible in every branch
         check_call(["git", "commit", "-am", message])
     except subprocess.CalledProcessError:
         retry_commit = True
