@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - specialcheckers*
     tags:
       - "**"
 
@@ -114,47 +115,47 @@ jobs:
           docker run -v $PWD:$PWD -w $PWD --entrypoint bash ${{ env.DOCKER_IMAGE }}:build -c \
           "apt-get install python3-coverage && python3 -m coverage run -m unittest discover --verbose --buffer"
 
-      - name: Submit code coverage to Coveralls.io
-        env:
-          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
-        run: |
-          sudo apt-get install -y \
-            python3-setuptools
-          sudo python3 -m pip install \
-            coveralls
-          python3 -m coveralls
-        continue-on-error: true
+      # - name: Submit code coverage to Coveralls.io
+      #   env:
+      #     COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
+      #   run: |
+      #     sudo apt-get install -y \
+      #       python3-setuptools
+      #     sudo python3 -m pip install \
+      #       coveralls
+      #     python3 -m coveralls
+      #   continue-on-error: true
 
-      - name: Login to registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.DOCKER_REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Login to registry
+      #   if: github.event_name != 'pull_request'
+      #   uses: docker/login-action@v3
+      #   with:
+      #     registry: ${{ env.DOCKER_REGISTRY }}
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push image to registry
-        if: github.event_name != 'pull_request'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          tags: ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:latest
-          push: true
+      # - name: Push image to registry
+      #   if: github.event_name != 'pull_request'
+      #   uses: docker/build-push-action@v6
+      #   with:
+      #     context: .
+      #     file: ./Dockerfile
+      #     tags: ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:latest
+      #     push: true
 
-      - name: Login to ghcr.io using Flathub credentials
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ secrets.FLATHUB_ORG_USER }}
-          password: ${{ secrets.FLATHUB_ORG_TOKEN }}
+      # - name: Login to ghcr.io using Flathub credentials
+      #   if: github.event_name != 'pull_request'
+      #   uses: docker/login-action@v3
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ secrets.FLATHUB_ORG_USER }}
+      #     password: ${{ secrets.FLATHUB_ORG_TOKEN }}
 
-      - name: Push image to the old location
-        if: github.event_name != 'pull_request'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          tags: ghcr.io/flathub/flatpak-external-data-checker:latest
-          push: true
+      # - name: Push image to the old location
+      #   if: github.event_name != 'pull_request'
+      #   uses: docker/build-push-action@v6
+      #   with:
+      #     context: .
+      #     file: ./Dockerfile
+      #     tags: ghcr.io/flathub/flatpak-external-data-checker:latest
+      #     push: true
